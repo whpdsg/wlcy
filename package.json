@@ -1,0 +1,14 @@
+{
+  "name": "diesu-2048",
+  "version": "1.0.0",
+  "private": true,
+  "description": "叠序 2048：零依赖、可离线游玩的数字合并小游戏",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3eee4" />
+    <meta
+      name="description"
+      content="叠序 2048：一款零依赖、离线可玩的数字合并小游戏。滑动方块，让相同数字相遇，抵达 2048。"
+    />
+    <title>叠序 2048 · 数字合并小游戏</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/game.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#board">跳到棋盘</a>
+
+    <div class="backdrop" aria-hidden="true">
+      <span class="backdrop__dots"></span>
+      <span class="backdrop__ring"></span>
+      <span class="backdrop__dash"></span>
+    </div>
+
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="叠序 2048 首页">
+          <span class="brand__mark" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="brand__text">
+            <strong>叠序</strong>
+            <span>MERGE &amp; ORDER</span>
+          </span>
+        </a>
+
+        <div class="topbar__actions">
+          <button class="btn btn--ghost" id="undo-button" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 7 4 12l5 5M5 12h8a6 6 0 0 1 6 6" />
+            </svg>
+            <span>撤销一步</span>
+          </button>
+          <button class="btn btn--solid" id="new-game-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.3 6.1M20 5v6h-6" />
+            </svg>
+            <span>新游戏</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="intro" aria-labelledby="game-title">
+          <p class="eyebrow">
+            <span class="eyebrow__line" aria-hidden="true"></span>
+            数字合并游戏
+            <span class="eyebrow__no">NO. 2048</span>
+          </p>
+
+          <h1 class="intro__title" id="game-title" aria-label="2048">
+            <span>2</span><span>0</span><span class="intro__title-accent">4</span><span>8</span>
+            <i aria-hidden="true"></i>
+          </h1>
+
+          <p class="intro__tagline">把相同的数字，<br /><em>叠在一起。</em></p>
+          <p class="intro__desc">
+            每一次滑动，都是一次选择。让相同方块相遇、合并，在棋盘填满之前，亲手叠出
+            <strong>2048</strong>。
+          </p>
+
+          <div class="intro__footer">
+            <div class="control-hints" aria-label="操作提示">
+              <div class="control-hint">
+                <span class="keycap" aria-hidden="true">&#8593;</span>
+                <span class="control-hint__text"><strong>方向键 / WASD</strong><small>移动全部方块</small></span>
+              </div>
+              <div class="control-hint control-hint--swipe">
+                <span class="swipe-mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </span>
+                <span class="control-hint__text"><strong>滑动棋盘</strong><small>触屏与鼠标拖拽</small></span>
+              </div>
+            </div>
+
+            <div class="dpad" role="group" aria-label="方向控制按钮">
+              <button class="dpad__key dpad__key--up" type="button" data-direction="up" aria-label="向上移动">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
+              </button>
+              <button class="dpad__key dpad__key--left" type="button" data-direction="left" aria-label="向左移动">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+              </button>
+              <span class="dpad__hub" aria-hidden="true"><i></i></span>
+              <button class="dpad__key dpad__key--right" type="button" data-direction="right" aria-label="向右移动">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+              </button>
+              <button class="dpad__key dpad__key--down" type="button" data-direction="down" aria-label="向下移动">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="play" aria-label="游戏区域">
+          <div class="scoreboard">
+            <div class="score score--current" id="score-card">
+              <span class="score__label">当前得分</span>
+              <strong class="score__value" id="score">0</strong>
+              <span class="score__gain" id="score-gain" aria-hidden="true"></span>
+            </div>
+            <div class="score score--best" id="best-card">
+              <span class="score__label">最佳纪录</span>
+              <strong class="score__value" id="best">0</strong>
+              <svg class="score__crown" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m4 8 4.5 4L12 5l3.5 7L20 8l-1.6 10H5.6L4 8Z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="board" id="board" tabindex="0" role="group" aria-label="2048 棋盘，使用方向键或 WASD 移动方块">
+            <div class="board__grid" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="tile-layer" id="tile-layer" aria-hidden="true"></div>
+
+            <div class="board-overlay board-overlay--win" id="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+              <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+              <div class="overlay-card overlay-card--win">
+                <p class="overlay-card__kicker">MILESTONE UNLOCKED</p>
+                <p class="overlay-card__number" aria-hidden="true">2048</p>
+                <h2 id="win-title">漂亮的合并。</h2>
+                <p>你已抵达 2048，故事还可以继续。</p>
+                <div class="overlay-card__actions">
+                  <button class="btn-overlay btn-overlay--primary" id="continue-button" type="button">继续挑战</button>
+                  <button class="btn-overlay btn-overlay--ghost" id="win-new-game-button" type="button">再来一局</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="board-overlay board-overlay--over" id="game-over-overlay" role="dialog" aria-modal="true" aria-labelledby="over-title" hidden>
+              <div class="overlay-card">
+                <p class="overlay-card__kicker">NO MORE MOVES</p>
+                <div class="overlay-card__emblem" aria-hidden="true"><span>4</span><i></i><span>4</span></div>
+                <h2 id="over-title">棋局到此为止</h2>
+                <p>这一局你拿到了 <strong id="final-score">0</strong> 分。</p>
+                <div class="overlay-card__actions">
+                  <button class="btn-overlay btn-overlay--primary" id="retry-button" type="button">再来一局</button>
+                  <button class="btn-overlay btn-overlay--ghost" id="over-undo-button" type="button">撤回一步</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="play__footer">
+            <p class="status" role="status" aria-live="polite">
+              <span class="status__dot" aria-hidden="true"></span>
+              <span id="status-text">从一个 2 开始，慢慢叠出 2048。</span>
+            </p>
+            <span class="board-meta" aria-label="棋盘规格">4 <i>×</i> 4</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>叠序 · 2048</span>
+        <span>无需联网，最佳纪录仅保存在当前浏览器</span>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <noscript>
+      <div class="noscript">请启用 JavaScript 后再开始游戏。</div>
+    </noscript>
+  </body>
+</html>
